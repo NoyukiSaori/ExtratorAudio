@@ -1,0 +1,153 @@
+EXTRATOR DE AUDIO DO YOUTUBE 1.2.0  (MP3 / MP4 / M4A)
+======================================================
+
+Programa portatil para Windows 10/11 (64 bits). Nao precisa instalar nada:
+nem Python, nem ffmpeg, nem permissoes de administrador. Todos os componentes
+estao na pasta "bin" junto do executavel.
+
+COMO USAR
+---------
+1. Extraia esta pasta para qualquer lugar (ex.: C:\Users\<voce>\ExtratorAudio).
+2. Execute ExtratorAudio.exe (duplo clique).
+3. Cole a URL do video do YouTube no campo "URL do video do YouTube".
+4. Escolha o formato:
+   - MP3 (audio)  -> audio convertido para MP3 (VBR de melhor qualidade)
+   - MP4 (video)  -> video + audio em MP4 (H.264/AAC), com a qualidade escolhida
+   - M4A (audio)  -> audio original em M4A/AAC, sem recomprimir
+5. Para MP4, escolha a qualidade maxima desejada (Melhor disponivel, 1080p,
+   720p, 480p, 360p).
+6. Clique em "Extrair". O andamento aparece na caixa de log.
+7. Os arquivos vao para a pasta "saida" criada ao lado do executavel
+   (ou, se a pasta do programa nao permitir escrita, para
+   %LOCALAPPDATA%\ExtratorAudio\saida). Use "Abrir pasta" para abrir.
+
+CONTA GOOGLE / LOGIN (grupo "Conta Google")
+--------------------------------------------
+O login e opcional. Com a conta conectada, o download usa a sua sessao do
+YouTube: videos privados seus, com restricao de idade, de membros (se a conta
+tiver o acesso) e a verificacao anti-bot ("Sign in to confirm you're not a
+bot") tendem a passar.
+
+Como conectar (3 passos):
+1. Clique em "Entrar com Google". O programa abre o Chrome (ou Edge, o que
+   estiver instalado) com um perfil DEDICADO do programa - nao usa nem altera
+   o seu perfil pessoal do navegador.
+2. Faca login na janela do navegador que abriu (o Google pode pedir
+   confirmacao no celular). Voce pode fechar a janela do navegador depois.
+3. Clique em "Capturar sessao". O programa le os cookies de google.com /
+   youtube.com dessa janela via protocolo de depuracao local (127.0.0.1),
+   grava em %LOCALAPPDATA%\ExtratorAudio\cookies.txt e passa a usa-los
+   automaticamente em todos os downloads (yt-dlp --cookies).
+   A linha de status mostra: "Conta: CONECTADA - login Google ativo (N cookies)".
+   Se aparecer "SEM login (anonimo)", o login nao chegou a ser concluido:
+   repita o passo 2 e capture de novo.
+
+Por que o login abre uma janela do navegador e nao um formulario dentro do
+programa: o Google bloqueia login em navegadores embutidos ("Este navegador ou
+app pode nao ser seguro"). Abrir o Chrome/Edge real com perfil dedicado e o
+unico caminho confiavel, e nao passa suas credenciais pelo programa - a senha
+e digitada apenas no navegador, direto no Google.
+
+"Importar cookies.txt...": alternativa para quem usa Firefox ou outro
+navegador. Importa um arquivo cookies.txt em formato Netscape (exportado por
+extensao "Get cookies.txt LOCALLY" ou similar). O arquivo e copiado para a
+pasta de dados do programa.
+
+"Sair": apaga o cookies.txt e o perfil dedicado do navegador (desconecta).
+
+PRIVACIDADE E SEGURANCA DO LOGIN
+--------------------------------
+- O arquivo %LOCALAPPDATA%\ExtratorAudio\cookies.txt contem tokens da sua
+  sessao Google: quem tiver acesso a ele pode agir como voce naqueles sites.
+  Ele fica na sua pasta de usuario (nao viaja com a pasta do programa nem com
+  o zip) e e removido pelo botao "Sair".
+- O perfil dedicado do navegador fica em %LOCALAPPDATA%\ExtratorAudio\perfil-navegador.
+- O servidor de depuracao escuta apenas em 127.0.0.1, durante a janela aberta
+  pelo proprio programa. Feche a janela de login quando terminar.
+- Cookies expiram: se um dia voltar a falhar, clique em "Sair", repita o login
+  e capture de novo.
+
+"Playlist completa"
+-------------------
+- Desmarcado (padrao): baixa apenas o video da URL (--no-playlist).
+- Marcado: se a URL for de uma playlist/canal, baixa todos os itens.
+
+BOTAO "ATUALIZAR YT-DLP"
+------------------------
+O YouTube muda com frequencia. Se um download comecar a falhar com mensagens
+como "Unable to extract" ou erro de formato, clique em "Atualizar yt-dlp"
+(o programa executa "yt-dlp.exe -U" e substitui o binario na pasta bin).
+Precisa de acesso a internet (github.com).
+
+LIMITACOES CONHECIDAS
+---------------------
+- Sem login: videos privados, de membros, comprados/alugados e restritos por
+  idade nao sao acessados.
+- Em redes marcadas pelo YouTube (IP de datacenter/VPN), mesmo com cookies
+  anonimos o YouTube pode responder "Sign in to confirm you're not a bot" ou
+  liberar so qualidades baixas; o fallback automatico de clientes
+  (android_vr e web_embedded) costuma liberar o video em 240-360p.
+- Se o video tiver 1080p/4K apenas em VP9/AV1, o programa prioriza MP4/H.264
+  para garantir compatibilidade; a qualidade fica limitada ao que existir em
+  MP4 na altura escolhida.
+- A pasta precisa ter espaco livre: o download usa o dobro/triplo do tamanho
+  final durante a conversao (arquivo original + convertido).
+- Contas com 2FA por chave de seguranca/passkey funcionam normalmente, pois o
+  login e feito no proprio navegador.
+
+INTERFACE (v1.2)
+----------------
+- Tema escuro minimalista ("preto acrilico"): janela fixa 680x726, cartoes arredondados,
+  botoes em pilula, fundo preto com gradiente sutil e barra de titulo escura.
+- Botao "?" no canto superior direito (e um "?" em cada cartao) abre o "Guia rapido",
+  que explica o que cada campo e botao faz; Esc ou "Fechar" fecha; a roda do mouse rola.
+  O "?" de um cartao ja abre o guia na secao correspondente.
+- Formato e qualidade sao botoes segmentados (MP3 | MP4 | M4A; Melhor | 1080p | 720p |
+  480p | 360p). "Baixar playlist completa" e um interruptor.
+- Enter no campo do link inicia a extracao; Ctrl+A seleciona o link.
+- O log e atualizado de forma incremental e a janela usa buffer duplo (sem piscar).
+- Consumo de memoria medido: ~15 MB (sem WebView2/Electron; nao pesa na maquina).
+- Nao foi usado Tauri/WebView2 de proposito: acrescentaria ~200 MB de RAM em processos
+  do WebView2 e uma compilacao enorme; a GUI nativa em Rust+GDI/GDI+ e 460 KB.
+
+USO AVANCADO (linha de comando, opcional)
+-----------------------------------------
+  ExtratorAudio.exe --cli [--mp3 | --mp4 | --m4a] [--quality 1080]
+                    [--playlist] [--out PASTA] URL
+  ExtratorAudio.exe --cli --update     atualiza o yt-dlp
+  ExtratorAudio.exe --paths            mostra binarios, pasta de saida e status da conta
+  ExtratorAudio.exe --version
+
+COMPONENTES EMBUTIDOS (na pasta bin) E LICENCAS
+-----------------------------------------------
+Arquivo            Origem                                       Licenca
+bin\yt-dlp.exe     github.com/yt-dlp/yt-dlp 2026.12.12           Unlicense
+bin\ffmpeg.exe     gyan.dev ffmpeg 9.1 essentials (Win64)        GPLv3 (LICENCAS\ffmpeg-license.txt)
+bin\ffprobe.exe    mesmo pacote do ffmpeg                         GPLv3
+bin\deno.exe       github.com/denoland/deno 2.9.9 (runtime JS    MIT
+                   usado pelo yt-dlp para desafios do YouTube
+                   e pelo script cookies.ts do login)
+bin\cookies.ts     script proprio (texto) que le os cookies da
+                   janela de login via CDP e grava o cookies.txt
+ExtratorAudio.exe  compilado localmente em Rust (nativo Win32,
+                   sem dependencias fora das DLLs do Windows)
+
+VERIFICACAO DE INTEGRIDADE (SHA-256)
+------------------------------------
+yt-dlp.exe        4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6
+                  (confere com o digest do release oficial 2026.12.12)
+ffmpeg.exe        ed8f66cb877087a96f5bbb40a2944f0e764f2ad8870d5cb647360d912e62bc07
+ffprobe.exe       df0199f606faa88e9ad192732a7c3987acfb647663534c297772e17730611a08
+                  (ff.zip conferido contra o .sha256 oficial do gyan.dev)
+deno.exe          0c4af03c7512cd49fb3133539a75d4df13359ea4dc60fbf0029c8303ec061b88
+cookies.ts        145e575a7423da7bf02fbf4d049608ee5d837253e36df61a58288cf0d9bc98dc
+ExtratorAudio.exe 7ea14edfffbe87bf7836b8207bb69eea293674c7e29f57ca30c2fbd87aec52b7
+                  (muda a cada recompilacao; confira com "certutil -hashfile ExtratorAudio.exe SHA256")
+
+Para conferir: certutil -hashfile bin\yt-dlp.exe SHA256
+
+AVISO DE USO
+------------
+Use apenas para conteudo que voce tem direito de baixar (seus proprios videos,
+conteudo em dominio publico ou Creative Commons, ou com autorizacao). Respeite
+os termos de servico do YouTube e a legislacao de direitos autorais aplicavel.

@@ -1,0 +1,21 @@
+# build
+/target/
+Cargo.lock.bak
+
+# distribuição local (binários baixados/gerados não entram no repositório)
+/dist/
+/dist_leve/
+/saida/
+*.zip
+*.exe
+*.parcial
+
+# exceto o binário de script de cookies (texto, versionado)
+!bin/cookies.ts
+
+# IDE / SO
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+desktop.ini

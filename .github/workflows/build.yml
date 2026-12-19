@@ -1,0 +1,53 @@
+name: build-windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Compilar (release)
+        run: cargo build --release
+
+      - name: Conferir executável gerado
+        shell: pwsh
+        run: |
+          $exe = "target\release\ExtratorAudio.exe"
+          if (-not (Test-Path $exe)) { throw "ExtratorAudio.exe nao foi gerado" }
+          $f = Get-Item $exe
+          Write-Host ("Exe: " + $f.Name + "  " + $f.Length + " bytes")
+          Write-Host ("SHA-256: " + (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower())
+
+      - name: Montar pacote leve (sem binários de terceiros)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force pacote\bin | Out-Null
+          Copy-Item target\release\ExtratorAudio.exe pacote\
+          Copy-Item LEIA-ME.txt, obter_componentes.ps1, obter_componentes.cmd pacote\
+          Copy-Item bin\cookies.ts pacote\bin\
+          Copy-Item -Recurse LICENCAS pacote\LICENCAS
+          Compress-Archive -Path pacote -DestinationPath ExtratorAudio-leve.zip -Force
+          Get-FileHash ExtratorAudio-leve.zip -Algorithm SHA256 | Format-List
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ExtratorAudio-leve
+          path: ExtratorAudio-leve.zip
+
+      - name: Publicar release (quando uma tag v* é criada)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ExtratorAudio-leve.zip
+          generate_release_notes: true
