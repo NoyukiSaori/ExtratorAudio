@@ -22,9 +22,11 @@ GUI nativa em Rust + Win32 (GDI/GDI+), tema escuro "preto acrílico", **sem inst
 
 ## Download e uso
 
-1. Baixe o pacote leve em **Releases** (`ExtratorAudio-leve.zip`) ou gere o seu a partir do código (veja abaixo).
-2. Extraia para qualquer pasta e execute **`obter_componentes.cmd`** uma vez — ele baixa das fontes oficiais `yt-dlp.exe`, `ffmpeg.exe`, `ffprobe.exe` e `deno.exe` para `bin\` e **confere o SHA-256 fixo de cada arquivo** (recusa qualquer coisa diferente).
-3. Execute **`ExtratorAudio.exe`**, cole o link, escolha o formato e clique em **Extrair**. O arquivo final vai para a pasta `saida` ao lado do programa.
+1. Baixe **`ExtratorAudio-1.2.0.zip`** em **Releases** — é o pacote completo, com todos os binários dentro (yt-dlp, ffmpeg, ffprobe, deno). Extraia para qualquer pasta.
+2. Execute **`ExtratorAudio.exe`**, cole o link do vídeo, escolha o formato e clique em **Extrair**. O arquivo final vai para a pasta `saida` ao lado do programa.
+3. Pronto — nada para instalar. O botão **?** abre o guia rápido que explica cada campo e botão.
+
+SHA-256 do zip: `88ce89c80be4b01ea550ed4143985d8f800250b5e2fbb2911412626a9901d00c`
 
 O `LEIA-ME.txt` traz o manual completo (login passo a passo, privacidade dos cookies, limitações, CLI, hashes e licenças).
 
@@ -62,9 +64,9 @@ cargo build --release
 # saída: target\release\ExtratorAudio.exe
 ```
 
-Para montar o pacote leve, copie o executável para uma pasta junto de `LEIA-ME.txt`, `obter_componentes.*`, `bin\cookies.ts` e `LICENCAS\`, e rode `obter_componentes.cmd` nessa pasta.
+Para montar o pacote completo (igual ao do Release): rode `obter_componentes.cmd` uma vez para baixar os binários para `bin\` (o script confere o SHA-256 de cada um) e junte `ExtratorAudio.exe`, `LEIA-ME.txt`, a pasta `bin\` completa (com `cookies.ts` e os `.exe`) e `LICENCAS\` numa pasta `ExtratorAudio`.
 
-O workflow `build-windows` faz isso automaticamente a cada push/PR e anexa `ExtratorAudio-leve.zip` quando uma tag `v*` é criada.
+O workflow `build-windows` compila a cada push/PR e gera o artefato; quando uma tag `v*` é criada, ele baixa os componentes verificados, monta `ExtratorAudio-<tag>.zip` e publica no Release.
 
 ## Detalhes técnicos
 
