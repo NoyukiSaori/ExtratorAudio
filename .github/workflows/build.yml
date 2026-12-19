@@ -39,6 +39,10 @@ jobs:
           Copy-Item -Recurse LICENCAS pacote\LICENCAS
           Compress-Archive -Path pacote -DestinationPath ExtratorAudio-leve.zip -Force
           Get-FileHash ExtratorAudio-leve.zip -Algorithm SHA256 | Format-List
+          if ($env:GITHUB_REF -like 'refs/tags/*') {
+            $tag = $env:GITHUB_REF -replace '^refs/tags/', ''
+            Copy-Item ExtratorAudio-leve.zip ("ExtratorAudio-" + $tag + "-leve.zip")
+          }
 
       - uses: actions/upload-artifact@v4
         with:
@@ -49,5 +53,5 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ExtratorAudio-leve.zip
+          files: ExtratorAudio-${{ github.ref_name }}-leve.zip
           generate_release_notes: true
